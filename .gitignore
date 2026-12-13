@@ -20,8 +20,10 @@ build
 # architectury / arch-loom build artifacts
 .architectury-transformer
 
-# claude
+# ai
 .claude
+/.opencode/
+/opencode.jsonc
 
 # cache
 src/generated/resources/.cache
