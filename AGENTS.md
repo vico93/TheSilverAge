@@ -1,8 +1,8 @@
 @~/Documents/Projects/Minecraft/MinecraftDeveloperPortal/.claude/profiles/architectury.md
 
-# The Silver Age - `version/26.3`
+# The Silver Age - `version/26.4`
 
-**This file describes the `version/26.3` line**: Minecraft 26.3, Fabric and NeoForge.
+**This file describes the `version/26.4` line**: Minecraft 26.4, Fabric and NeoForge.
 Built with Architectury Loom without remapping (`loom-no-remap`): Minecraft 26.x ships unobfuscated, so there are no mappings and `shadowJar` is the shipped jar.
 
 It belongs to whichever folder has this branch checked out - the main `TheSilverAge` folder or a worktree
@@ -66,8 +66,13 @@ check.
 - **Tool tiers** - silver's blocks need an iron pickaxe, as gold's do; the bars, chain and pressure plate drop to any
   pickaxe, as vanilla's iron ones and weighted plates do, and the lantern and doors drop by hand, as vanilla's have
   from 1.21.4. Where a block has a vanilla counterpart, follow it.
+- **Block sounds** - each silver part names one of seven `BlockSoundSet`s (`sound/ModSoundTypes`) rather than copying a
+  `SoundType`: metal for the block, grate and bulb, chain, lantern, bars and lightning rod, at the pitch the old copies had
+  (metal 1.35, grate and bulb 0.8, chain, lantern and bars 0.9, lightning rod 0.8). They are datagen'd to
+  `data/thesilverage/block_sound_set/`.
 - **`enable_silver_oxidation`, `enable_silver_arrows` and `enable_silver_gear`** are sent to clients (`ContentSyncPayload`), so the creative
-  tabs and honeycomb follow the server's (the recipe viewers too, on the lines that have JEI or EMI); a dispenser's honeycomb is refused too (`SilverOxidation`).
+  tabs and honeycomb follow the server's (the recipe viewers too, on the lines that have JEI or EMI); a dispenser's honeycomb is refused too
+  (`SilverOxidation.dispenseHoneycomb`, reached by the twin `TransformBlockDispenseBehaviorMixin`s).
 - **Creative tabs** - `VanillaTabs` puts each item beside its vanilla counterpart through `platform/CreativeTabPlatform`, not
   Architectury's `CreativeTabRegistry.modify`, which listens on Architectury's bus and runs before other mods have filled
   the tab. NeoForge's side listens on the mod's own bus (`CreativeTabPlatformImpl::buildContents`), whose `insertAfter`
@@ -93,51 +98,68 @@ check.
   `#8e2fd8`, `#b44cff`, `#dc65ff`, `#f28bff`, `#fdb2ff`, `#ffe0ff`, recoloured onto the torch's family from a bluer
   violet that read off beside it, which the developer picked (2026-10-31). `kb/pixel-art.md` has vanilla's side of it.
 
-AppleSkin and Jade are runtime-only dev dependencies, not compiled against, and JEI is one too apart from its
-common API, which the info pages' plugin compiles against and never ships. They are free to drop on a rung where they
-have no build; that does not block the line.
+Jade is a runtime-only dev dependency, not compiled against; JEI is one too, apart from its common API, which the info
+pages' plugin compiles against and never ships. They are free to drop on a rung where they have no build; that does not
+block the line.
 
 ## This line
 
-- Java 25, no mappings and no Parchment (Mojang names are the runtime names). `org.gradle.java.home` is pinned in `gradle.properties` to a JDK on this machine; if the daemon fails to start, check that path first.
-- Datagen: `:neoforge:runData`. Output: `common/src/generated/resources`, never hand-edited.
-- Game tests in `common/src/gametest`, run on both loaders: `:neoforge:runGameTest` and `:fabric:runGameTest`. Fabric's test source set is a mod of its own, `thesilverage_gametest`, whose `fabric.mod.json` names its registration as a `main` entrypoint, which registers into vanilla's test registries itself (the functions at once, the instances from `DynamicRegistrySetupCallback`); NeoForge's run is the `gameTestServer` template (`environment` and `forgeTemplate`). Laid out with The Lead Age's test shim (`verification.md`): the test classes and `GameTests` read the same on every line, and `TestCompat` holds the calls whose shape differs. On this line that is 26.1's, 26.2's and 26.3's: the entity types the bodies spawn are constants of `TestCompat` (26.2 moved them to `EntityTypes`), `assemble` takes the input alone, `villagerOffers` makes the offers of the `minecraft:<profession>/level_N` trade sets, `setDayTime` sets the overworld's world clock, `isIn` asks an entity type's registry holder (`EntityType#is(TagKey)` went), `entityTags` is `Entity#entityTags`, and `nameTagGrid` is vanilla's Name Tag recipe (empty on the 1.21.x lines). 26.3's own: a trade set's `trades()`, and `trimPalette` reads the equipment asset's `trim_overrides` from the mod's resources, since 26.3 moved a per-armour trim palette out of the trim material. `resetDamageCooldown` lets a mob be hurt again at once: 26.3 moved a living entity's hurt cooldown from `Entity#invulnerableTime`, now private, to `LivingEntity#damageCooldownTime`, which `SilverThornsHandler` saves and restores too; and `ConfigBooleanPlacementFilter#getPositions` keeps the stream a placement modifier gave before 26.3, which the ore test reads. Both registrations take `TestEnvironmentDefinition<?>`. Gradle 9 fails a `test` task that finds no JUnit tests, so both loaders set `failOnNoDiscoveredTests = false`. They run in `silver_test_arena`, a 7x6x7 box with a stone floor and no walls, the floor at y = 1 and what stands on it at y = 2.
+- Java 25, no mappings and no Parchment (Mojang names are the runtime names); `build.gradle` sets the toolchain to 25, and the wrapper is Gradle 9.8.2.
+- Both loaders group common into the mod as the pre-transformed jar (`compileOnly()` in the `architectury` block,
+  `runtimeClasspath.extendsFrom shadowCommon`). Without that, Architectury Transformer 5.2.92 leaves non-daemon workers
+  alive and `runData`, `runServer` and `runClient` never exit.
+- Datagen: `:neoforge:runData`. Output: `common/src/generated/resources`, never hand-edited. 26.4 generates through
+  `GatherDataRegistryEntriesEvent` for the world layer (damage types, block sound sets) and `GatherDataEvent.Client` for
+  the rest; the recipe overrides and unlocks go in `event.subpack("")` with their own lookup, because NeoForge also
+  generates `minecraft:lodestone` and `minecraft:glistering_melon_slice` in the global one.
+- Game tests in `common/src/gametest`, run on both loaders: `:neoforge:runGameTest` and `:fabric:runGameTest`. Fabric's test source set is a mod of its own, `thesilverage_gametest`, whose `fabric.mod.json` names its registration as a `main` entrypoint, which registers into vanilla's test registries itself (the functions at once, the instances from `DynamicRegistrySetupCallback`); NeoForge's run is the `gameTestServer` template (`environment` and `forgeTemplate`). Laid out with The Lead Age's test shim (`verification.md`): the test classes and `GameTests` read the same on every line, and `TestCompat` holds the calls whose shape differs. On this line that is 26.1's, 26.2's, 26.3's and 26.4's: the entity types the bodies spawn are constants of `TestCompat` (26.2 moved them to `EntityTypes`), `assemble` takes the input alone, `villagerOffers` makes the offers of the `minecraft:<profession>/level_N` trade sets, `setDayTime` sets the overworld's world clock, `isIn` asks an entity type's registry holder (`EntityType#is(TagKey)` went), `entityTags` is `Entity#entityTags`, and `nameTagGrid` is vanilla's Name Tag recipe (empty on the 1.21.x lines). 26.3's own: a trade set's `trades()`, and `trimPalette` reads the equipment asset's `trim_overrides` from the mod's resources, since 26.3 moved a per-armour trim palette out of the trim material. `resetDamageCooldown` lets a mob be hurt again at once: 26.3 moved a living entity's hurt cooldown from `Entity#invulnerableTime`, now private, to `LivingEntity#damageCooldownTime`, which `SilverThornsHandler` saves and restores too; and `ConfigBooleanPlacementFilter#getPositions` keeps the stream a placement modifier gave before 26.3, which the ore test reads. Both registrations take `TestEnvironmentDefinition<?>`. Gradle 9 fails a `test` task that finds no JUnit tests, so both loaders set `failOnNoDiscoveredTests = false`. They run in `silver_test_arena`, a 7x6x7 box with a stone floor and no walls, the floor at y = 1 and what stands on it at y = 2. 26.4's own: `Block.getDrops` takes the breaking entity and the tool as well (`null, null, ItemStack.EMPTY`), and the dispenser test ticks the dispenser block itself, since honeycomb is a data-driven transformer now rather than a `DispenseItemBehavior`.
 - Play scenarios in `scenarios/`, one of them Fabric's alone (the config screen Mod Menu opens), and in `scenarios/server` one per modloader played on the line's dedicated server: turning `override_vanilla_recipes` off and on with `server_config` and `/reload`, the repeater's and comparator's textures following without a rejoin.
-- The recipe overrides' textures are three built-in resource packs, `silver_repeater`, `silver_comparator` and `silver_brewing_stand`, one per override option. The repeater's and comparator's packs hold a copy of vanilla's blockstate pointing at child models in the mod's namespace (`thesilverage:block/silver_repeater_*`), never copies of vanilla's models. NeoForge's `RecipeOverridePackHandler` finds and serves them through the mod file's `JarContents`. Their `pack.mcmeta` give `min_format` 97 and `max_format` [97, 1], 26.3's resource format.
+- The recipe overrides' textures are three built-in resource packs, `silver_repeater`, `silver_comparator` and `silver_brewing_stand`, one per override option. The repeater's and comparator's packs hold a copy of vanilla's blockstate pointing at child models in the mod's namespace (`thesilverage:block/silver_repeater_*`), never copies of vanilla's models. NeoForge's `RecipeOverridePackHandler` finds and serves them through the mod file's `JarContents`. Their `pack.mcmeta` give `min_format` 104 and `max_format` 104, 26.4's resource format.
 - Recipes 26.1 changed: the Lodestone is made of an Iron Ingot, so its fallback takes `c:ingots/iron`; the Firework Star's shapes are its recipe's data, so the Silver Nugget's star is a datagen override under the `override_vanilla_recipes` switch alone (`ModRecipeProvider.fireworkStarOverride`); and vanilla's Name Tag takes `#minecraft:metal_nuggets`, which holds the Silver Nugget, so it needs no override. Cooking recipes take `CookingBookCategory`.
 - Villager trades are data from 26.1 (`ModVillagerTradeProvider`): the Cleric's level-2 Silver Ingot trade and the master Fletcher's level-5 Silver Arrows (2 Emeralds and 5 Arrows, as vanilla's tipped arrows, which ask for the emeralds first from 26.2) are `villager_trade` files added to vanilla's pool tags, gated by `enable_villager_trades` at load. `enable_silver_arrows` is read as the villager levels up, through the trade's merchant predicate, the loot condition `thesilverage:silver_arrows_enabled` (`villager/SilverArrowsEnabled`). `SilverVillagerTrades` and both loaders' `ModVillagerTrades` are vestigial.
-- No Create, Create: Aquatic Ambitions, EMI, Enhanced Celestials (1 or 2), Werewolves or NeoForge Farmer's Delight for 26.3 (checked 2026-11-01), so that part of 1.4's compat isn't on this line: no Create recipes, and `compat/LunarEvents` answers as for an ordinary night (the Moon Dial keeps its layered textures, and its moon takes the `thesilverage:lunar_event` tint source in its `items/` definition, `client/ModItemColors`). JEI (both loaders) shows `compat/SilverInfo`'s info pages through the common `compat/jei` plugin, compiled against `jei-26.3-common-api`; Fabric names it as a `jei_mod_plugin` entrypoint. The Werewolves entries in the tags stay, optional. `enable_create_spout_oxidation` is still in both configs and does nothing here.
+- No Create, Create: Aquatic Ambitions, EMI, Enhanced Celestials (1 or 2), Werewolves or NeoForge Farmer's Delight for 26.4 (checked 2026-12-13), so that part of 1.4's compat isn't on this line: no Create recipes, and `compat/LunarEvents` answers as for an ordinary night (the Moon Dial keeps its layered textures, and its moon takes the `thesilverage:lunar_event` tint source in its `items/` definition, `client/ModItemColors`). JEI (both loaders) shows `compat/SilverInfo`'s info pages through the common `compat/jei` plugin, compiled against `jei-26.4-common-api`; Fabric names it as a `jei_mod_plugin` entrypoint. The Werewolves entries in the tags stay, optional. `enable_create_spout_oxidation` is still in both configs and does nothing here.
 - Each optional mod the dev runs load has a switch of its own in `gradle.properties`, `enable_<mod>`: JEI (both loaders),
-  Jade (NeoForge), Farmer's Delight Refabricated (Fabric) and Yori3o's Grappling Hooks with its YACL (both loaders, but
-  NeoForge's server scenarios: Grappling Hooks' and YACL's deprecated `logoFile` make "Mods loaded with warnings", whose
-  screen holds a quick-play client before the title screen, so it never joins the server);
-  `-Penable_grappling_hooks=false` and the like test without one. The game-test runs load none of them, so their servers
-  are the check that the mod loads alone.
-- Farmer's Delight Refabricated (26.3-3.6.30, Fabric, from the Modrinth maven) is compiled against for the Silver Knife's
+  Jade (NeoForge), Farmer's Delight Refabricated (Fabric) and Yori3o's Grappling Hooks with its YACL (both loaders);
+  `-Penable_jei=false` and the like test without one. The game-test runs load none of them, so their servers are the check
+  that the mod loads alone. Jade and Grappling Hooks are off on this line; see below.
+- Jade is off on this line: 26.4.1 expects `CustomizeGuiOverlayEvent`, which NeoForge 26.4.0.31-beta renamed, so
+  `:neoforge:runData` fails to load it (`NoClassDefFoundError`). Flip `enable_jade` back when Jade or NeoForge catches up.
+- Farmer's Delight Refabricated (26.4-3.6.31, Fabric, from the Modrinth maven) is compiled against for the Silver Knife's
   `KnifeItem`, so Fabric has no stub of it; NeoForge keeps its stub (`neoforge/.../vectorwing`, left out of the jar),
-  since there is no NeoForge Farmer's Delight for 26.3. Fabric's dev runs load it, and the knife goes in its tab.
-- Yori3o's Grappling Hooks (5.4.0, both loaders) reads every `yo_hooks/hooks.json` on the classpath
-  (`ClassLoader.getResources`; 1.21.1's NeoForge record has its hooks and ours), so the Silver Grappling Hook
-  (`yo_hooks:silver_grappling_hook`, range 14) is data only, on both loaders: `common/src/main/resources` holds
-  `hooks.json`, the models, textures, names and tags under `yo_hooks`, and three hand-written recipes behind both
-  loaders' mod-loaded conditions (the crafting one behind `enable_silver_gear` too). YACL's 26.3 NeoForge build (3.9.7,
-  GL24RgOP), which the hooks need, writes `[26.2,26.3)` in its `neoforge.mods.toml`, but under the quoted key
-  `[["dependencies.yet_another_config_lib_v3"]]`, which TOML reads as one key with a dot in it rather than FML's
-  `dependencies.<modid>` table, so the range is never enforced and it loads on NeoForge 26.3.0.76 with Grappling Hooks
-  5.4.0 (YZqaRrf1). Its `items/` definitions name the hooks' own `yo_hooks:hook_active` property, which fails to parse
-  without the mod, so they are a built-in pack, `common/src/main/resources/resourcepacks/silver_grappling_hook`, which
-  both loaders' `processResources` copy in as they do the recipe overrides' packs, so the dev runs find it, provided only
-  where Grappling Hooks is loaded (`TheSilverAgeFabricClient`, NeoForge's `GrapplingHookPack`). `lint.js` fails Gate 1
-  on such a definition in the mod's own assets.
+  since there is no NeoForge Farmer's Delight for 26.4. Fabric's dev runs load it, and the knife goes in its tab.
+- Yori3o's Grappling Hooks reads every `yo_hooks/hooks.json` on the classpath (`ClassLoader.getResources`; 1.21.1's
+  NeoForge record has its hooks and ours), so the Silver Grappling Hook (`yo_hooks:silver_grappling_hook`, range 14) is
+  data only, on both loaders: `common/src/main/resources` holds `hooks.json`, the models, textures, names and tags under
+  `yo_hooks`, and three hand-written recipes behind both loaders' mod-loaded conditions (the crafting one behind
+  `enable_silver_gear` too). Its `items/` definitions name the hooks' own `yo_hooks:hook_active` property, which fails to
+  parse without the mod, so they are a built-in pack, `common/src/main/resources/resourcepacks/silver_grappling_hook`,
+  which both loaders' `processResources` copy in as they do the recipe overrides' packs, so the dev runs find it, provided
+  only where Grappling Hooks is loaded (`TheSilverAgeFabricClient`, NeoForge's `GrapplingHookPack`). `lint.js` fails Gate 1
+  on such a definition in the mod's own assets. There is no 26.4 build (checked 2026-12-13), so `enable_grappling_hooks`
+  is off and both `grappling_hooks_*_version` ids in `gradle.properties` are empty; fill them in when one appears.
 - Sulfur Cubes swallow silver's blocks, ores, cut and chiseled silver and bulbs as copper's: `minecraft:sulfur_cube_archetype/slow_flat`.
-  Better Combat (3.2.2 on 26.3) reads `data/thesilverage/weapon_attributes/silver_spear.json`, a `bettercombat:spear`.
+  Better Combat reads `data/thesilverage/weapon_attributes/silver_spear.json`, a `bettercombat:spear`; there is no 26.4 build
+  yet (checked 2026-12-13).
 - Lightning rods: vanilla's `LightningBolt` powers any `LightningRodBlock` and scrapes the struck block itself when it is a `WeatheringCopper`, so a Silver Lightning Rod needs no mixin. The rods still need lightning's point of interest: NeoForge adds them through `ExtendPoiTypesEvent`, Fabric through `PoiTypesAccessor`. They are in `minecraft:lightning_rods` too, and the bars, chains and lanterns in `minecraft:bars`, `chains` and `lanterns`. Vanilla's chain is `minecraft:iron_chain`.
 - Models are vanilla's `ModelProvider` (`ModModelProvider`), which also writes the `items/` client item definitions; NeoForge's datagen runs as `clientData`. From 26.1 a texture in a model is a `Material` (`TextureMapping` takes and gives them). There are no programmatic render layers from 26.1 (Architectury's `RenderTypeRegistry` is gone): the doors, trapdoors, lanterns, chains, bars and torch draw cutout from their textures' alpha.
 - 1.21.11's content: the Silver Spear (`Item.Properties#spear`, `minecraft:spears`) and the Silver Nautilus Armor (loot only). The spear is one of `thesilverage:silver_smite_tools` (its hits are `minecraft:spear`) and a zombie's iron spear can turn into it as its sword does; the nautilus armour counts as a full set of silver armour for the hurt, as the horse armour does. In the vanilla tabs they follow the golden spear and nautilus armour.
-- 26.1 names this line's code uses: `EntityType` tags through `builtInRegistryHolder().is(tag)`, `Entity#entityTags`, Fabric API's `ParticleProviderRegistry`, Cloth Config's `AutoConfigClient` for the Mod Menu screen (Mod Menu `compileOnly`: 21.0.0 on this line, from the Terraformers maven).
+- 26.1 names this line's code uses: `EntityType` tags through `builtInRegistryHolder().is(tag)`, `Entity#entityTags`, Fabric API's `ParticleProviderRegistry`, Cloth Config's `AutoConfigClient` for the Mod Menu screen (Mod Menu `compileOnly`: 22.0.0-rc.1 on this line, from the Terraformers maven).
 - 26.2's: entity types are `EntityTypes.X`; the copper families are `WeatheringCopperCollection`s (`Blocks.COPPER_BULB.weathering().unaffected()`, `Items.COPPER_CHAIN.waxed().oxidized()`), which the vanilla tabs' anchors follow; `ItemTags` lost the constants of the tags that mirror a block family (`ModItemTagsProvider.vanillaItemTag`); a tag appender takes keys, so the providers hand out The Lead Age's `ValueAppender`; advancement criteria are in `advancements.triggers` and `advancements.predicates`; `LivingEntity#knockback` takes the damage source and the damage dealt (`SilverFloor` passes its own, since a Sulfur Cube reads the source's entity); `Minecraft#gui` holds the screen and the overlay. Architectury 21: `RIGHT_CLICK_BLOCK` returns `EventResult`, and a `RegistrySupplier` is no longer a `Holder` (`asHolder()` is null on NeoForge until it registers), so the silver armour material is made when the armour registers (`ModArmorMaterials.SILVER_ARMOR_MATERIAL` is a memoized supplier).
 - 26.3's: no block codecs (`codec()` and `CODEC` went); `PlacementFilter` is an interface whose `codec()` the placement modifier registry holds directly (`ConfigBooleanPlacementFilter` is a record); a `Feature` carries its own config (`ModFeatures`, `worldgen/feature/`); tools are `Item.Properties#axe` and friends; `BlockPos.findClosestMatch` went, so `AvoidSilverLightGoal` walks `withinBoxByManhattanDistance` nearest first; a criterion's `player` is a `Holder<LootItemCondition>`; a villager trade is `VillagerTrade.builder` with a `merchantPredicate`; datagen's recipes, loot tables and advancements are reloadable registries written for `Set.of(MOD_ID, "minecraft")`, the damage types and their tags on the world layer (`pack.createProvider`), and an advancement takes its conditions in `save` (the two undead advancements' config options). 26.3 binds a recipe an advancement names, so every recipe override - the Glistering Melon Slice's too, since 1.4 gave it an option - is saved without its unlock, and its unlock is a tag of the override and its fallback at vanilla's own advancement id (`ModAdvancementProvider.recipeUnlock`, `ModRecipeTagsProvider`).
+- 26.4's: block sounds are data-driven `BlockSoundSet`s in `Registries.BLOCK_SOUND_SET` (`sound/ModSoundTypes`, seven
+  sets, datagen'd to `data/thesilverage/block_sound_set/`), not `SoundType` copies; silver arrows are dispensed by
+  `Item.Properties#dispensed` with `DispenseBehaviorIds.DEFAULT_PROJECTILE`; honeycomb is a data-driven
+  `TransformBlockDispenseBehavior` that falls back to dropping the item, so silver waxing is hooked by twin
+  `TransformBlockDispenseBehaviorMixin`s into `SilverOxidation.dispenseHoneycomb`; `BlockSetType` is a record, `Mth.clamp`
+  became `Math.clamp`, `Mob` exposes `getGoalSelector()`, and the lightning rod POI is `PoiTypeIds.LIGHTNING_ROD`;
+  NeoForge's `ExtendPoiTypesEvent` takes that key, and Fabric's `ResourceCondition` tests a `HolderGetter.Provider`;
+  client registrations go through `BuiltInClientRegistries` (Fabric) or Architectury's `ClientRegistryEntries`
+  (NeoForge), and the old `ID_MAPPER` widening is gone; `Tags.BlockItems` holds the block tags that mirror item tags;
+  and a loot condition implements `constantValue` and `validate` (`SilverArrowsEnabled`). The access widener and
+  transformer lost the entries 26.4 made unnecessary, and both mixin configs are `JAVA_25`.
 - The Silver Spear's charge curve is vanilla copper_spear's on this version: 26.1 raised its dismount threshold from 9.0 to 12.0. The first float, 1.0, is the mod's own attack speed.
-- Published with `publishMods` from `fabric/build.gradle` and `neoforge/build.gradle`, with the `-PpublishDryRun` flag. Uploads are tagged from `supported_minecraft_versions`.
-- GitHub Actions: `build.yml` and `release.yml`.
+- Not published from this fork: the `publishMods` plugin, its project ids and `.github/workflows/release.yml` are gone.
+  `manifestProps()` in `build.gradle` still derives the manifest ranges from `minecraft_version`: Fabric `~26.4` (26.4.x)
+  and NeoForge `[26.4,26.5)`.
+- GitHub Actions: `build.yml` (JDK 25, `build` then both GameTest runs).
 - Hand-authored access wideners and transformers: `common/src/main/resources/thesilverage.accesswidener` and `neoforge/src/main/resources/META-INF/accesstransformer.cfg`. A first suspect when a port fails to load.
