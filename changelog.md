@@ -1,3 +1,12 @@
+# 1.5.0
+
+### Changes
+- Ported The Silver Age to Minecraft 26.4 on Fabric and NeoForge. Both loaders accept 26.4.x patch releases.
+- Silver blocks keep their distinct sounds through Minecraft's new block sound sets.
+- Dispensers still fire Silver Arrows and keep their honeycomb when silver oxidation is disabled.
+- The Silver Grappling Hook requires a compatible release of Yori3o's Grappling Hooks, which is currently unavailable for 26.4.
+
+
 # 1.4.1
 
 ### Fixes
