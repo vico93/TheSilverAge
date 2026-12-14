@@ -9,7 +9,6 @@ import com.phantomwing.thesilverage.utils.LevelUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -65,7 +64,7 @@ public class MoonPhaseDetectorBlock extends BaseEntityBlock {
             signalStrength = MAX_POWER - signalStrength;
         }
 
-        signalStrength = Mth.clamp(signalStrength, 0, MAX_POWER);
+        signalStrength = Math.clamp(signalStrength, 0, MAX_POWER);
 
         if (state.getValue(POWER) != signalStrength) {
             level.setBlock(pos, state.setValue(POWER, signalStrength), 3);

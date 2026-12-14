@@ -6,7 +6,6 @@ import com.phantomwing.thesilverage.compat.LunarEvents;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -19,14 +18,10 @@ import org.jetbrains.annotations.Nullable;
  * definition gives layer1 the {@link LunarEventTint} tint source
  * ({@code thesilverage:lunar_event}), so only the moon is recoloured. With Enhanced
  * Celestials installed the moon takes the colour of the active lunar event, matching
- * the moon in the sky and the tooltip line above the phase name. Enhanced Celestials
- * has no 1.21.10 build, so on this line {@link LunarEvents} answers as for an ordinary
- * night and the moon stays as drawn.</p>
+ * the moon in the sky and the tooltip line above the phase name. On this line
+ * {@link LunarEvents} answers as for an ordinary night and the moon stays as drawn.</p>
  *
- * <p>The tint source's type goes into vanilla's {@code ItemTintSources} mapper before
- * item models load: through NeoForge's {@code RegisterColorHandlersEvent.ItemTintSources},
- * and on Fabric into the mapper itself, widened by the access widener, from the client
- * entrypoint.</p>
+ * <p>Each loader registers the tint source with the client registry before item models load.</p>
  *
  * <p>Client-only by its call sites, like {@link ModItemProperties}, and not marked {@code @Environment(CLIENT)}:
  * Architectury turns that into NeoForge's {@code @OnlyIn}, which NeoForge only warns about.</p>
@@ -111,6 +106,6 @@ public final class ModItemColors {
     }
 
     private static int channel(float value) {
-        return Mth.clamp(Math.round(value * 255f), 0, 255);
+        return Math.clamp(Math.round(value * 255f), 0, 255);
     }
 }

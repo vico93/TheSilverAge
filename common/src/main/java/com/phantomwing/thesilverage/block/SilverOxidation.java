@@ -3,17 +3,22 @@ package com.phantomwing.thesilverage.block;
 import com.phantomwing.thesilverage.platform.CommonConfig;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.InteractionEvent;
-import dev.architectury.event.events.common.LifecycleEvent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior.DispenseResult;
+import net.minecraft.core.dispenser.TransformBlockDispenseBehavior;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BlockTransformers;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Optional;
@@ -87,26 +92,27 @@ public final class SilverOxidation {
             Block block = player.level().getBlockState(pos).getBlock();
             return EventResult.fromMinecraft(waxableSources().contains(block) ? InteractionResult.FAIL : InteractionResult.PASS);
         });
-        LifecycleEvent.SETUP.register(SilverOxidation::refuseDispensedHoneycomb);
     }
 
-    private static void refuseDispensedHoneycomb() {
-        DispenseItemBehavior waxing = DispenserBlock.DISPENSER_REGISTRY.get(Items.HONEYCOMB);
-        if (waxing == null) {
-            return;
+    /**
+     * The dispenser's vanilla transformer lists copper explicitly. Use the same waxable mappings as hand waxing
+     * for silver, and stop before the drop-item fallback when oxidation is disabled. Other targets use vanilla.
+     */
+    public static @Nullable DispenseResult dispenseHoneycomb(TransformBlockDispenseBehavior behavior, BlockSource source, ItemStack stack) {
+        if (!stack.is(Items.HONEYCOMB) || !behavior.transformer().is(BlockTransformers.HONEYCOMB)) {
+            return null;
         }
-        DispenseItemBehavior refused = new OptionalDispenseItemBehavior() {
-            @Override
-            protected ItemStack execute(BlockSource source, ItemStack stack) {
-                setSuccess(false);
-                return stack;
-            }
-        };
-        DispenserBlock.registerBehavior(Items.HONEYCOMB, (source, stack) -> {
-            BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-            boolean silver = waxableSources().contains(source.level().getBlockState(target).getBlock());
-            return (!silver || enabled() ? waxing : refused).dispense(source, stack);
-        });
+        Direction facing = source.state().getValue(DispenserBlock.FACING);
+        BlockPos target = source.pos().relative(facing);
+        if (!waxableSources().contains(source.level().getBlockState(target).getBlock())) {
+            return null;
+        }
+        if (!enabled()) {
+            return DispenseResult.stoppingFailure();
+        }
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(target), facing.getOpposite(), target, false);
+        InteractionResult result = Items.HONEYCOMB.useOn(UseOnContext.nonPlayer(source.level(), stack, hit));
+        return result instanceof InteractionResult.Success ? DispenseResult.success(stack) : DispenseResult.stoppingFailure();
     }
 
     /** The unwaxed silver blocks honeycomb would normally wax. */

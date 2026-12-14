@@ -7,7 +7,9 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code thesilverage:silver_arrows_enabled}: the master Fletcher's Silver Arrow trade's merchant predicate. From 26.1 a
@@ -26,6 +28,17 @@ public record SilverArrowsEnabled() implements LootItemCondition {
     @Override
     public boolean test(LootContext context) {
         return CommonConfig.silverArrows();
+    }
+
+    @Override
+    public @Nullable Boolean constantValue(ConstantConditionEvaluationContext context) {
+        // A config reload can change the result before the villager levels up.
+        return null;
+    }
+
+    @Override
+    public void validate(ValidationContext context) {
+        // This condition reads no loot context parameters.
     }
 
     @Override

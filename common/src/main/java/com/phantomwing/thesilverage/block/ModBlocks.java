@@ -29,6 +29,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -457,7 +458,7 @@ public class ModBlocks {
     }
 
     // A bar, chain, lantern or rod keeps its vanilla counterpart's hardness, note block sound and tool, as copper's do
-    private static BlockBehaviour.Properties getSilverPartProps(WeatheringCopper.WeatherState weatherState, BlockBehaviour.Properties baseProps, SoundType sound) {
+    private static BlockBehaviour.Properties getSilverPartProps(WeatheringCopper.WeatherState weatherState, BlockBehaviour.Properties baseProps, ResourceKey<BlockSoundSet> sound) {
         return withSilverMapColor(weatherState, baseProps.sound(sound));
     }
 

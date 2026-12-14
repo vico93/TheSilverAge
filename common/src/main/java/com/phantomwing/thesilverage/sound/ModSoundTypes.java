@@ -1,28 +1,37 @@
 package com.phantomwing.thesilverage.sound;
 
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.level.block.SoundType;
+import com.phantomwing.thesilverage.TheSilverAge;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
-/** Silver block sound types: vanilla SoundTypes with tweaked volume/pitch. */
-public class ModSoundTypes {
-    public static final SoundType SILVER = ofCopy(SoundType.METAL, 1.0f, 0.9f);
-    public static final SoundType SILVER_GRATE = ofCopy(SoundType.COPPER_GRATE, 1.0f, 0.8f);
-    public static final SoundType SILVER_BULB = ofCopy(SoundType.COPPER_BULB, 1.0f, 0.8f);
-    // A thin part sounds as its vanilla counterpart does: chain, lantern and lightning rod (copper) sounds, not a block's
-    public static final SoundType SILVER_CHAIN = ofCopy(SoundType.CHAIN, 1.0f, 0.9f);
-    public static final SoundType SILVER_LANTERN = ofCopy(SoundType.LANTERN, 1.0f, 0.9f);
-    public static final SoundType SILVER_BARS = ofCopy(SoundType.IRON, 1.0f, 0.9f);
-    public static final SoundType SILVER_LIGHTNING_ROD = ofCopy(SoundType.COPPER, 1.0f, 0.8f);
+/** The silver sound sets use vanilla's sound collections at a lower pitch. */
+public final class ModSoundTypes {
+    public static final ResourceKey<BlockSoundSet> SILVER = key("silver");
+    public static final ResourceKey<BlockSoundSet> SILVER_GRATE = key("silver_grate");
+    public static final ResourceKey<BlockSoundSet> SILVER_BULB = key("silver_bulb");
+    public static final ResourceKey<BlockSoundSet> SILVER_CHAIN = key("silver_chain");
+    public static final ResourceKey<BlockSoundSet> SILVER_LANTERN = key("silver_lantern");
+    public static final ResourceKey<BlockSoundSet> SILVER_BARS = key("silver_bars");
+    public static final ResourceKey<BlockSoundSet> SILVER_LIGHTNING_ROD = key("silver_lightning_rod");
 
-    private static SoundType ofCopy(SoundType soundType, float volume, float pitch) {
-        float baseVolume = soundType.getVolume();
-        float basePitch = soundType.getPitch();
-        SoundEvent breakSound = soundType.getBreakSound();
-        SoundEvent stepSound = soundType.getStepSound();
-        SoundEvent placeSound = soundType.getPlaceSound();
-        SoundEvent hitSound = soundType.getHitSound();
-        SoundEvent fallSound = soundType.getFallSound();
+    private ModSoundTypes() {
+    }
 
-        return new SoundType(baseVolume * volume, basePitch * pitch, breakSound, stepSound, placeSound, hitSound, fallSound);
+    private static ResourceKey<BlockSoundSet> key(String name) {
+        return ResourceKey.create(Registries.BLOCK_SOUND_SET, TheSilverAge.resourceLocation(name));
+    }
+
+    public static void bootstrap(BootstrapContext<BlockSoundSet> context) {
+        // Vanilla metal has a base pitch of 1.5, the other sets use 1.0.
+        context.register(SILVER, new BlockSoundSet(1.0f, 1.5f * 0.9f, SoundEvents.METAL));
+        context.register(SILVER_GRATE, new BlockSoundSet(1.0f, 0.8f, SoundEvents.COPPER_GRATE));
+        context.register(SILVER_BULB, new BlockSoundSet(1.0f, 0.8f, SoundEvents.COPPER_BULB));
+        context.register(SILVER_CHAIN, new BlockSoundSet(1.0f, 0.9f, SoundEvents.CHAIN));
+        context.register(SILVER_LANTERN, new BlockSoundSet(1.0f, 0.9f, SoundEvents.LANTERN));
+        context.register(SILVER_BARS, new BlockSoundSet(1.0f, 0.9f, SoundEvents.IRON));
+        context.register(SILVER_LIGHTNING_ROD, new BlockSoundSet(1.0f, 0.8f, SoundEvents.COPPER));
     }
 }

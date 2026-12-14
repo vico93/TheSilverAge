@@ -19,9 +19,9 @@ public final class SilverUndeadGoals {
     public static void addTo(Entity entity) {
         // The type first: every entity joining a level comes through here.
         if (entity instanceof PathfinderMob mob && !mob.level().isClientSide() && mob.getType().builtInRegistryHolder().is(ModTags.EntityTypes.SENSITIVE_TO_SILVER)
-                && mob.goalSelector.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof LeaveSilverFloorGoal)) {
-            mob.goalSelector.addGoal(LeaveSilverFloorGoal.PRIORITY, new LeaveSilverFloorGoal(mob));
-            mob.goalSelector.addGoal(AvoidSilverLightGoal.PRIORITY, new AvoidSilverLightGoal(mob));
+                && mob.getGoalSelector().getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof LeaveSilverFloorGoal)) {
+            mob.getGoalSelector().addGoal(LeaveSilverFloorGoal.PRIORITY, new LeaveSilverFloorGoal(mob));
+            mob.getGoalSelector().addGoal(AvoidSilverLightGoal.PRIORITY, new AvoidSilverLightGoal(mob));
         }
     }
 }

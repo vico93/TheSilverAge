@@ -46,7 +46,7 @@ public final class SilverBlocksGameTest {
     /** A silver torch on a wall drops a silver torch: the copy of vanilla's wall torch carried a torch's drop on Fabric. */
     public static void silverWallTorchDropsASilverTorch(GameTestHelper helper) {
         List<ItemStack> drops = Block.getDrops(ModBlocks.SILVER_WALL_TORCH.get().defaultBlockState(), helper.getLevel(),
-                helper.absolutePos(CENTER.above()), null);
+                helper.absolutePos(CENTER.above()), null, null, ItemStack.EMPTY);
         if (drops.size() == 1 && drops.get(0).is(ModBlocks.SILVER_TORCH.get().asItem())) {
             helper.succeed();
         } else {

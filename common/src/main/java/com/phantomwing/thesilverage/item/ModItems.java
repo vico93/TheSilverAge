@@ -16,6 +16,7 @@ import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.resources.ResourceKey;
@@ -51,7 +52,8 @@ public class ModItems {
     public static final RegistrySupplier<Item> SILVER_SPEAR = registerSpear("silver_spear", ModTiers.SILVER);
     // Farmer's Delight compat; only appears in the creative tab when FD is loaded.
     public static final RegistrySupplier<Item> SILVER_KNIFE = registerKnife("silver_knife", ModTiers.SILVER, ModIds.FARMERS_DELIGHT);
-    public static final RegistrySupplier<Item> SILVER_ARROW = register("silver_arrow", SilverArrowItem::new, baseItem());
+    public static final RegistrySupplier<Item> SILVER_ARROW = register("silver_arrow", SilverArrowItem::new,
+            baseItem().dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE));
 
     // Silver armor
     public static final RegistrySupplier<Item> SILVER_HELMET = registerArmor("silver_helmet", ModArmorMaterials.SILVER_ARMOR_MATERIAL, ArmorType.HELMET);

@@ -5,7 +5,6 @@ import com.phantomwing.thesilverage.block.ModBlocks;
 import com.phantomwing.thesilverage.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -184,24 +183,32 @@ public final class SilverMaterialGameTest {
         BlockPos at = helper.absolutePos(dispenser);
         BlockState state = level.getBlockState(at);
         DispenserBlockEntity entity = (DispenserBlockEntity) level.getBlockEntity(at);
-        BlockSource source = new BlockSource(level, at, state, entity);
+        Supplier<ItemStack> dispenseHoneycomb = () -> {
+            entity.setItem(0, new ItemStack(Items.HONEYCOMB));
+            state.tick(level, at, level.getRandom());
+            return entity.getItem(0);
+        };
         List<String> problems = new ArrayList<>();
 
         helper.setBlock(target, ModBlocks.SILVER_BLOCK.get());
-        ItemStack off = TestSettings.with("enable_silver_oxidation", false,
-                () -> DispenserBlock.DISPENSER_REGISTRY.get(Items.HONEYCOMB).dispense(source, new ItemStack(Items.HONEYCOMB)));
-        if (!helper.getBlockState(target).is(ModBlocks.SILVER_BLOCK.get()) || off.isEmpty()) {
+        ItemStack off = TestSettings.with("enable_silver_oxidation", false, dispenseHoneycomb);
+        if (!helper.getBlockState(target).is(ModBlocks.SILVER_BLOCK.get()) || !off.is(Items.HONEYCOMB)) {
             problems.add("with the option off it made " + helper.getBlockState(target).getBlock() + " and kept " + off);
         }
 
-        ItemStack on = DispenserBlock.DISPENSER_REGISTRY.get(Items.HONEYCOMB).dispense(source, new ItemStack(Items.HONEYCOMB));
+        ItemStack on = dispenseHoneycomb.get();
         if (!helper.getBlockState(target).is(ModBlocks.WAXED_SILVER_BLOCK.get()) || !on.isEmpty()) {
             problems.add("with the option on it made " + helper.getBlockState(target).getBlock() + " and kept " + on);
+        }
+        helper.setBlock(target, Blocks.COPPER_BLOCK.weathering().unaffected());
+        ItemStack copper = TestSettings.with("enable_silver_oxidation", false, dispenseHoneycomb);
+        if (!helper.getBlockState(target).is(Blocks.COPPER_BLOCK.waxed().unaffected()) || !copper.isEmpty()) {
+            problems.add("disabling silver oxidation interfered with waxing copper");
         }
         if (problems.isEmpty()) {
             helper.succeed();
         } else {
-            fail(helper, "A dispenser's honeycomb on a Block of Silver: " + String.join("; ", problems));
+            fail(helper, "Dispensing honeycomb: " + String.join("; ", problems));
         }
     }
 

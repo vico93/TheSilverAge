@@ -4,9 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.phantomwing.thesilverage.TheSilverAge;
 import com.phantomwing.thesilverage.compat.LunarEvents;
 import com.phantomwing.thesilverage.utils.LevelUtils;
-import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
@@ -23,13 +21,8 @@ import org.jetbrains.annotations.Nullable;
  * ({@code assets/<ns>/items/<id>.json}). A {@code range_dispatch} definition selects the
  * Moon Dial frame from a numeric property; this class registers that property's type.</p>
  *
- * <p>Custom range-select properties live in the vanilla (private) late-bound
- * {@link RangeSelectItemModelProperties#ID_MAPPER}; we widen it via the shared access
- * widener (+ NeoForge access-transformer mirror) and {@code put} our property in, so the
- * registration is the same on both loaders. NeoForge also registers the property, and the Moon Dial's
- * {@code thesilverage:lunar_event} tint source ({@link ModItemColors}), through its own events, which come before
- * item models load; putting the same codec under the same id again changes nothing.
- * Both {@code ClientPlatform.registerItemProperties()} impls delegate to {@link #register()}.</p>
+ * <p>Each loader's {@code ClientPlatformImpl} registers this property and the tint source
+ * ({@link ModItemColors}) with the client registries before models load.</p>
  *
  * <p><b>Client-only by call-site isolation</b> — only referenced from client-only call
  * sites (each loader's {@code ClientPlatformImpl} + the dist-guarded client bootstrap),
@@ -53,17 +46,6 @@ public final class ModItemProperties {
     public static final int SUPER_MOON_UPCOMING = 17;
 
     private ModItemProperties() {
-    }
-
-    /**
-     * Client-setup registrations shared by both loaders: the {@code thesilverage:moon_phase} range-select property
-     * type and the Moon Dial's tint source. 26.1 has no programmatic block render layers (Architectury's
-     * RenderTypeRegistry is gone): a block's cutout comes from its textures' alpha, so the doors, lanterns, chains,
-     * bars and torch need nothing here.
-     */
-    public static void register() {
-        RangeSelectItemModelProperties.ID_MAPPER.put(MOON_PHASE, MoonPhaseProperty.MAP_CODEC);
-        ItemTintSources.ID_MAPPER.put(ModItemColors.LUNAR_EVENT, ModItemColors.LunarEventTint.MAP_CODEC);
     }
 
     /**
