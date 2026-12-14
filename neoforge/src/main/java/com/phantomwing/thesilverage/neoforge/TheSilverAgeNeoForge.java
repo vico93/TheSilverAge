@@ -10,7 +10,7 @@ import com.phantomwing.thesilverage.platform.neoforge.CreativeTabPlatformImpl;
 import com.phantomwing.thesilverage.neoforge.condition.ModConditions;
 import com.phantomwing.thesilverage.firework.ModFireworks;
 import com.phantomwing.thesilverage.neoforge.loot.ModLootModifiers;
-import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.ai.village.poi.PoiTypeIds;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -54,7 +54,7 @@ public final class TheSilverAgeNeoForge {
      * Lightning finds a rod by its point of interest, which vanilla gives its own copper rods alone.
      */
     private static void extendLightningRodPoi(ExtendPoiTypesEvent event) {
-        ModBlocks.silverLightningRods().forEach(rod -> event.addBlockToPoi(PoiTypes.LIGHTNING_ROD, rod));
+        ModBlocks.silverLightningRods().forEach(rod -> event.addBlockToPoi(PoiTypeIds.LIGHTNING_ROD, rod));
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

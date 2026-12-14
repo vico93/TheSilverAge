@@ -1,6 +1,5 @@
 package com.phantomwing.thesilverage.neoforge.datagen;
 
-import com.phantomwing.thesilverage.TheSilverAge;
 import com.phantomwing.thesilverage.block.ModBlocks;
 import com.phantomwing.thesilverage.block.SilverWeatheringSpec;
 import com.phantomwing.thesilverage.tags.CommonTags;
@@ -36,7 +35,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
             TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("sable", "half_volume"));
 
     public ModBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, TheSilverAge.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override
@@ -299,21 +298,21 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         // Storage blocks
         tag(CommonTags.Blocks.STORAGE_BLOCKS_SILVER).add(ModBlocks.SILVER_BLOCK.get());
         tag(CommonTags.Blocks.STORAGE_BLOCKS_RAW_SILVER).add(ModBlocks.RAW_SILVER_BLOCK.get());
-        tag(Tags.Blocks.STORAGE_BLOCKS)
+        tag(Tags.BlockItems.STORAGE_BLOCKS.block())
                 .addTag(CommonTags.Blocks.STORAGE_BLOCKS_SILVER)
                 .addTag(CommonTags.Blocks.STORAGE_BLOCKS_RAW_SILVER);
 
         // Ores
         tag(CommonTags.Blocks.ORES_SILVER).add(ModBlocks.SILVER_ORE.get(), ModBlocks.DEEPSLATE_SILVER_ORE.get());
-        tag(Tags.Blocks.ORES).addTag(CommonTags.Blocks.ORES_SILVER);
-        tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(ModBlocks.SILVER_ORE.get());
-        tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).add(ModBlocks.DEEPSLATE_SILVER_ORE.get());
+        tag(Tags.BlockItems.ORES.block()).addTag(CommonTags.Blocks.ORES_SILVER);
+        tag(Tags.BlockItems.ORES_IN_GROUND_STONE.block()).add(ModBlocks.SILVER_ORE.get());
+        tag(Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block()).add(ModBlocks.DEEPSLATE_SILVER_ORE.get());
         // Silver ore drops 1-3 Raw Silver, so it is dense, as copper ore is. By id, since c:ores/silver holds other
         // mods' silver ores too, which may drop one.
-        tag(Tags.Blocks.ORE_RATES_DENSE).add(ModBlocks.SILVER_ORE.get(), ModBlocks.DEEPSLATE_SILVER_ORE.get());
+        tag(Tags.BlockItems.ORE_RATES_DENSE.block()).add(ModBlocks.SILVER_ORE.get(), ModBlocks.DEEPSLATE_SILVER_ORE.get());
 
         // Chains
-        tag(Tags.Blocks.CHAINS)
+        tag(Tags.BlockItems.CHAINS.block())
                 .add(ModBlocks.SILVER_CHAIN.get())
                 .add(ModBlocks.EXPOSED_SILVER_CHAIN.get())
                 .add(ModBlocks.WEATHERED_SILVER_CHAIN.get())

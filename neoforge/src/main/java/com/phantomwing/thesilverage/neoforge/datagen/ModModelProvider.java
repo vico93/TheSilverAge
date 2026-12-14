@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.core.Direction;
 import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
-import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
@@ -29,7 +28,6 @@ import net.minecraft.client.color.item.Dye;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.RangeSelectItemModel;
 import net.minecraft.client.renderer.item.SelectItemModel;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.client.renderer.item.properties.select.TrimMaterialProperty;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
@@ -57,7 +55,7 @@ import java.util.stream.Stream;
  */
 public class ModModelProvider extends ModelProvider {
     public ModModelProvider(net.minecraft.data.PackOutput output) {
-        super(output, TheSilverAge.MOD_ID);
+        super(output);
     }
 
     @Override
@@ -606,14 +604,10 @@ public class ModModelProvider extends ModelProvider {
      * property, at thresholds i/16 (matching the property's {@code signal/16f}): frames 0-15 are the
      * moon phase signals, 16 and 17 the super moon frames ModItemProperties swaps in during an
      * Enhanced Celestials super event. Each frame is two layers, an untinted base and the moon, whose
-     * tint is the {@code thesilverage:lunar_event} source (ModItemColors). The property and tint types
-     * are registered into their ID mappers here so this run can serialize them (the game-side
-     * registration is in the client bootstrap; putting the same codec under the same id again changes nothing).
+     * tint is the {@code thesilverage:lunar_event} source (ModItemColors). Client datagen runs the
+     * same client registry events as the game, so both codecs are already registered.
      */
     private static void moonDial(ItemModelGenerators img) {
-        RangeSelectItemModelProperties.ID_MAPPER.put(ModItemProperties.MOON_PHASE, ModItemProperties.MoonPhaseProperty.MAP_CODEC);
-        ItemTintSources.ID_MAPPER.put(ModItemColors.LUNAR_EVENT, ModItemColors.LunarEventTint.MAP_CODEC);
-
         // The fallback is the full-moon frame, matching the one LevelUtils uses for fixed-time dimensions.
         ItemModel.Unbaked fallback = frameModel(img, 0);
         List<RangeSelectItemModel.Entry> entries = new ArrayList<>();

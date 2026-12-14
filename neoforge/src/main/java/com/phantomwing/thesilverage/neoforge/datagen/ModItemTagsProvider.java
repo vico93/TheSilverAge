@@ -1,6 +1,5 @@
 package com.phantomwing.thesilverage.neoforge.datagen;
 
-import com.phantomwing.thesilverage.TheSilverAge;
 import com.phantomwing.thesilverage.item.ModItems;
 import com.phantomwing.thesilverage.tags.CommonTags;
 import com.phantomwing.thesilverage.tags.ModTags;
@@ -48,7 +47,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
             TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("werewolves", "armor/silver"));
 
     public ModItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, TheSilverAge.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override
@@ -97,7 +96,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         // Storage blocks
         tag(CommonTags.Items.STORAGE_BLOCKS_SILVER).add(ModItems.SILVER_BLOCK.get());
         tag(CommonTags.Items.STORAGE_BLOCKS_RAW_SILVER).add(ModItems.RAW_SILVER_BLOCK.get());
-        tag(Tags.Items.STORAGE_BLOCKS)
+        tag(Tags.BlockItems.STORAGE_BLOCKS.item())
                 .addTag(CommonTags.Items.STORAGE_BLOCKS_SILVER)
                 .addTag(CommonTags.Items.STORAGE_BLOCKS_RAW_SILVER);
 
@@ -124,12 +123,12 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 
         // Ores
         tag(CommonTags.Items.ORES_SILVER).add(ModItems.SILVER_ORE.get(), ModItems.DEEPSLATE_SILVER_ORE.get());
-        tag(Tags.Items.ORES).addTag(CommonTags.Items.ORES_SILVER);
-        tag(Tags.Items.ORES_IN_GROUND_STONE).add(ModItems.SILVER_ORE.get());
-        tag(Tags.Items.ORES_IN_GROUND_DEEPSLATE).add(ModItems.DEEPSLATE_SILVER_ORE.get());
+        tag(Tags.BlockItems.ORES.item()).addTag(CommonTags.Items.ORES_SILVER);
+        tag(Tags.BlockItems.ORES_IN_GROUND_STONE.item()).add(ModItems.SILVER_ORE.get());
+        tag(Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.item()).add(ModItems.DEEPSLATE_SILVER_ORE.get());
 
         // Chains
-        tag(Tags.Items.CHAINS)
+        tag(Tags.BlockItems.CHAINS.item())
                 .add(ModItems.SILVER_CHAIN.get())
                 .add(ModItems.EXPOSED_SILVER_CHAIN.get())
                 .add(ModItems.WEATHERED_SILVER_CHAIN.get())

@@ -13,6 +13,7 @@
     "ServerPlayerMixin",
     "PoiTypesAccessor",
     "RandomPosMixin",
+    "TransformBlockDispenseBehaviorMixin",
     "WalkNodeEvaluatorMixin",
     "WorldGenRegionMixin",
     "ZombieMixin"

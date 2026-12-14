@@ -1,6 +1,5 @@
 package com.phantomwing.thesilverage.neoforge.datagen;
 
-import com.phantomwing.thesilverage.TheSilverAge;
 import com.phantomwing.thesilverage.tags.ModTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -14,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class ModBiomeTagsProvider extends BiomeTagsProvider {
     public ModBiomeTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, TheSilverAge.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override

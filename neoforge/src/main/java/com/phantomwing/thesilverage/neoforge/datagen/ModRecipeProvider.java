@@ -13,10 +13,8 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.MultiRegistryBootstrap;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
-import java.util.Set;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -63,21 +61,6 @@ public class ModRecipeProvider extends RecipeProvider {
     protected void buildRecipes() {
         buildCraftingRecipes(this.output);
         buildRecipeOverrides(this.output);
-    }
-
-    /** 26.3 wires recipes through a multi-registry bootstrap: recipes plus their unlock advancements. */
-    public static MultiRegistryBootstrap create() {
-        return new MultiRegistryBootstrap() {
-            @Override
-            public Set<ResourceKey<? extends Registry<?>>> requestedRegistries() {
-                return Set.of(Registries.RECIPE, Registries.ADVANCEMENT);
-            }
-
-            @Override
-            public void run(BootstrapGetter getter) {
-                new ModRecipeProvider(getter.get(Registries.RECIPE), getter.get(Registries.ADVANCEMENT)).buildRecipes();
-            }
-        };
     }
 
     private void buildCraftingRecipes(@NotNull RecipeOutput output) {

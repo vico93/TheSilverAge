@@ -16,6 +16,6 @@ public final class ModItemProperties {
     }
 
     public static void register() {
-        com.phantomwing.thesilverage.client.ModItemProperties.register();
+        com.phantomwing.thesilverage.platform.ClientPlatform.registerItemProperties();
     }
 }

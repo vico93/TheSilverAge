@@ -1,6 +1,5 @@
 package com.phantomwing.thesilverage.neoforge.datagen;
 
-import com.phantomwing.thesilverage.TheSilverAge;
 import com.phantomwing.thesilverage.combat.ModDamageTypes;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -17,7 +16,7 @@ import java.util.concurrent.CompletableFuture;
  */
 public class ModDamageTypeTagsProvider extends DamageTypeTagsProvider {
     public ModDamageTypeTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, TheSilverAge.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override

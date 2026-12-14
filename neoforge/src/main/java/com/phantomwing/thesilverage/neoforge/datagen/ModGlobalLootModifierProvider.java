@@ -1,6 +1,5 @@
 package com.phantomwing.thesilverage.neoforge.datagen;
 
-import com.phantomwing.thesilverage.TheSilverAge;
 import com.phantomwing.thesilverage.loot.SilverLootSpec;
 import com.phantomwing.thesilverage.neoforge.loot.AddItemModifier;
 import com.phantomwing.thesilverage.neoforge.loot.ReplaceItemModifier;
@@ -22,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
 /** Emits one Global Loot Modifier per {@link SilverLootSpec.Entry}. */
 public class ModGlobalLootModifierProvider extends GlobalLootModifierProvider {
     public ModGlobalLootModifierProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries, TheSilverAge.MOD_ID);
+        super(output, registries);
     }
 
     @Override

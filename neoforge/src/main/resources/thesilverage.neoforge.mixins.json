@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.phantomwing.thesilverage.neoforge.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
     "BlockMixin",
     "BlockStateBaseMixin",
@@ -10,6 +10,7 @@
     "MobMixin",
     "ServerPlayerMixin",
     "RandomPosMixin",
+    "TransformBlockDispenseBehaviorMixin",
     "WalkNodeEvaluatorMixin",
     "WorldGenRegionMixin",
     "ZombieMixin"

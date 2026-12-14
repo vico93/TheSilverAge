@@ -12,9 +12,6 @@ import com.phantomwing.thesilverage.firework.ModFireworks;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -61,8 +58,7 @@ public final class TheSilverAgeFabric implements ModInitializer {
      * the Silver Lightning Rods through its {@code ExtendPoiTypesEvent}.
      */
     private static void registerLightningRods() {
-        Holder<PoiType> lightningRod = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PoiTypes.LIGHTNING_ROD);
         ModBlocks.silverLightningRods().forEach(rod -> rod.getStateDefinition().getPossibleStates()
-                .forEach(state -> PoiTypesAccessor.thesilverage$typeByState().put(state, lightningRod)));
+                .forEach(state -> PoiTypesAccessor.thesilverage$typeByState().put(state, PoiTypes.LIGHTNING_ROD)));
     }
 }
