@@ -2,44 +2,19 @@ plugins {
     id 'architectury-plugin' version "${architectury_plugin_version}"
     // loom-no-remap: 26.1 is unobfuscated, no mappings/remapJar; common is bundled via Shadow.
     id 'dev.architectury.loom-no-remap' version "${architectury_loom_version}" apply false
-    // Publishing — applied per loader subproject.
-    id 'me.modmuss50.mod-publish-plugin' version "${mod_publish_plugin_version}" apply false
 }
 
 tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-// Per-release changelog: notes under the first "# X.Y.Z" header in changelog.md, up to the next "# ".
-ext.latestChangelog = {
-    def f = rootProject.file('changelog.md')
-    if (!f.exists()) return "See changelog.md"
-    def body = new StringBuilder()
-    boolean started = false, done = false
-    f.eachLine { line ->
-        if (done) return
-        if (line.startsWith('# ')) {
-            if (started) { done = true; return }
-            started = true
-            return
-        }
-        if (started) body.append(line).append('\n')
-    }
-    def out = body.toString().trim()
-    return out.isEmpty() ? "See changelog.md" : out
-}
-
 // Single source of truth for manifest substitutions: derives per-loader dependency ranges from
 // gradle.properties so the manifests never hold a drifting hardcoded range.
-//   Fabric predicate: ">=1.21.7 <1.21.9"   NeoForge maven range: "[1.21.7,1.21.9)"
+// Accept patch releases of the same game drop on both loaders.
 ext.manifestProps = { ->
-    def mc = rootProject.minecraft_version
-    def p = mc.tokenize('.')
-    // Treat a missing patch segment as 0 so a 2-segment version (e.g. "26.2") still yields a patch bump ("26.2.1").
-    def mcPatch = (p.size() > 2 ? p[2] as int : 0)
-    def mcNext = "${p[0]}.${p[1]}.${mcPatch + 1}".toString()
-    // Lower bound = lowest supported game version (may differ from build target across a compatible MC pair).
-    def mcFloor = rootProject.supported_minecraft_versions.tokenize(' ,').first()
+    def (year, drop) = rootProject.minecraft_version.tokenize('.')
+    def mcFloor = "${year}.${drop}"
+    def mcNext = "${year}.${drop.toInteger() + 1}"
     // major.minor of a version, ignoring any +build / -qualifier suffix.
     def mm = { String v -> def q = v.replaceAll(/[+\-].*$/, '').tokenize('.'); "${q[0]}.${q[1]}".toString() }
     def fabricApiFloor = rootProject.fabric_api_version.replaceAll(/\+.*$/, '')
@@ -54,15 +29,14 @@ ext.manifestProps = { ->
             mod_homepage             : homepage,
             mod_issues               : "${homepage}/issues".toString(),
             // fabric.mod.json (predicate format)
-            dep_minecraft_fabric     : ">=${mcFloor} <${mcNext}".toString(),
+            dep_minecraft_fabric     : "~${mcFloor}".toString(),
             dep_fabricloader         : ">=${rootProject.fabric_loader_version}".toString(),
             dep_fabric_api           : ">=${fabricApiFloor}".toString(),
-            // 26.3: Architectury before 22.0.4 crashes on NeoForge 26.3.0.48 and newer, so both floors are the full version.
             dep_architectury_fabric  : ">=${rootProject.architectury_version}".toString(),
             dep_cloth                : ">=${mm(rootProject.cloth_config_version)}".toString(),
             // neoforge.mods.toml (maven range format)
             dep_loader_neoforge      : rootProject.loader_version_range,
-            dep_neoforge             : rootProject.neo_version_range,
+            dep_neoforge             : "[${rootProject.neo_version},)".toString(),
             dep_minecraft_neoforge   : "[${mcFloor},${mcNext})".toString(),
             dep_architectury_neoforge: "[${rootProject.architectury_version},)".toString(),
     ]
@@ -78,7 +52,7 @@ subprojects {
     loom {
         silentMojangMappingsLicense()
 
-        // Two JVM arguments from Mojang's 26.3 version manifest that Loom doesn't pass to dev runs (the portal
+        // Two JVM arguments from Mojang's 26.4 version manifest that Loom doesn't pass to dev runs (the portal
         // adds them to its runs too). Without StackShadowPages=32 the client died natively on Windows in about
         // 4 of 10 starts while compiling shaders; the export puts LWJGL on its production memory backend.
         runs {

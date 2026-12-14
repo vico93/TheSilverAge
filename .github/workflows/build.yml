@@ -20,16 +20,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
-
-      # See release.yml: the committed gradle.properties pins a local Windows JDK path
-      # that doesn't exist on the runner — strip it so CI uses the runner's JDK 21.
-      - name: Drop machine-specific JDK pin
-        run: sed -i '/^org\.gradle\.java\.home/d' gradle.properties
+          java-version: '25'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -39,6 +34,9 @@ jobs:
 
       - name: Build
         run: ./gradlew build --stacktrace
+
+      - name: Run GameTests (Fabric)
+        run: ./gradlew :fabric:runGameTest --stacktrace
 
       # Automated regression suite (data-driven GameTests). Runs a headless NeoForge
       # gametest server — no display needed for the neoforgegametestserverdev target — which
@@ -56,6 +54,7 @@ jobs:
         with:
           name: gametest-report
           path: |
+            fabric/run/gametest/logs/
             neoforge/run/gametest/gametest-report.xml
             neoforge/run/gametest/logs/
           if-no-files-found: warn

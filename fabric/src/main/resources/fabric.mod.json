@@ -37,6 +37,7 @@
     "fabricloader": "${dep_fabricloader}",
     "fabric-api": "${dep_fabric_api}",
     "minecraft": "${dep_minecraft_fabric}",
+    "java": ">=25",
     "architectury": "${dep_architectury_fabric}",
     "cloth-config": "${dep_cloth}"
   },

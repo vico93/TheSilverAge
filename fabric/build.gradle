@@ -4,8 +4,18 @@ plugins {
 }
 
 architectury {
+    // Use the same pre-transformed common jar in Loom and Shadow. The runtime transformer
+    // keeps non-daemon classpath workers alive after the 26.4 game exits.
+    compileOnly()
     platformSetupLoomIde()
     fabric()
+}
+
+configurations {
+    common
+    shadowCommon
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom shadowCommon
 }
 
 // The dev niceties below can only get in the way of the headless game-test server, which tests this mod alone.
@@ -21,9 +31,12 @@ def loadHooks = enabled('enable_grappling_hooks')
 loom {
     accessWidenerPath = project(':common').loom.accessWidenerPath
 
-    // The test source set is a mod of its own, thesilverage_gametest, whose fabric.mod.json names the
-    // fabric-gametest entrypoint: an entrypoint in the shipped manifest would name a class the jar doesn't have.
     mods {
+        register('thesilverage') {
+            sourceSet sourceSets.main
+            configuration project.configurations.shadowCommon
+        }
+        // The game test entrypoint belongs to a separate, test-only mod.
         register('thesilverage_gametest') {
             sourceSet sourceSets.test
         }
@@ -62,14 +75,6 @@ sourceSets {
 // The JUnit `test` task finds no tests in the game tests' source set, and Gradle 9 fails a test task that discovers none.
 tasks.named('test') {
     failOnNoDiscoveredTests = false
-}
-
-configurations {
-    common
-    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
-    compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
-    developmentFabric.extendsFrom common
 }
 
 dependencies {
@@ -176,40 +181,5 @@ publishing {
 
     repositories {
         // Add repositories to publish to here.
-    }
-}
-
-// Publishing (Fabric jar). ./gradlew :fabric:publishMods (tokens via MODRINTH_TOKEN / CURSEFORGE_TOKEN env vars).
-apply plugin: 'me.modmuss50.mod-publish-plugin'
-
-publishMods {
-    file = shadowJar.archiveFile
-    version = rootProject.mod_version
-    displayName = "The Silver Age ${rootProject.mod_version}"
-    changelog = rootProject.ext.latestChangelog()
-    type = STABLE
-    modLoaders.add("fabric")
-    // -PpublishDryRun => stage to build/ without uploading.
-    dryRun = project.hasProperty("publishDryRun")
-
-    modrinth {
-        projectId = providers.gradleProperty("modrinth_project_id")
-        accessToken = providers.environmentVariable("MODRINTH_TOKEN").orElse(providers.gradleProperty("modrinth_token"))
-        // Tag every supported game version on the upload, not just the build target.
-        rootProject.supported_minecraft_versions.tokenize(' ,').each { minecraftVersions.add(it) }
-        requires("architectury-api")
-        requires("fabric-api")
-        requires("cloth-config")
-    }
-    curseforge {
-        projectId = providers.gradleProperty("curseforge_project_id")
-        accessToken = providers.environmentVariable("CURSEFORGE_TOKEN").orElse(providers.gradleProperty("curseforge_token"))
-        rootProject.supported_minecraft_versions.tokenize(' ,').each { minecraftVersions.add(it) }
-        // CurseForge requires explicit side flags (Modrinth infers them from the jar).
-        client = true
-        server = true
-        requires("architectury-api")
-        requires("fabric-api")
-        requires("cloth-config")
     }
 }
