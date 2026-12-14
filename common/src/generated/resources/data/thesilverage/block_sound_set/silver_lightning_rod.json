@@ -1,0 +1,8 @@
+{
+  "break_sound": "minecraft:block.copper.break",
+  "fall_sound": "minecraft:block.copper.fall",
+  "hit_sound": "minecraft:block.copper.hit",
+  "pitch": 0.8,
+  "place_sound": "minecraft:block.copper.place",
+  "step_sound": "minecraft:block.copper.step"
+}
