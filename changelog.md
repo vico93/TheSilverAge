@@ -1,3 +1,12 @@
+# 1.5.1
+
+### Additions
+- Silver tools can now be equipped on CC:Tweaked / CC:Wicked turtles, behaving like the diamond set
+
+### Changes
+- Moved to Minecraft 26.4.1 on Fabric and NeoForge, with current dependencies (Fabric API 0.170.0, NeoForge 26.4.1.3-beta, Architectury 23.3.4, Mod Menu 22.0.0-rc.3, JEI 32.5.0.18, Jade 26.4.3, Farmer's Delight Refabricated 26.4-3.6.32)
+
+
 # 1.5.0
 
 ### Changes

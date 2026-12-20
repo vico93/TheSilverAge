@@ -13,7 +13,7 @@ tasks.named('wrapper', Wrapper).configure {
 // Accept patch releases of the same game drop on both loaders.
 ext.manifestProps = { ->
     def (year, drop) = rootProject.minecraft_version.tokenize('.')
-    def mcFloor = "${year}.${drop}"
+    def mcFloor = rootProject.minecraft_version
     def mcNext = "${year}.${drop.toInteger() + 1}"
     // major.minor of a version, ignoring any +build / -qualifier suffix.
     def mm = { String v -> def q = v.replaceAll(/[+\-].*$/, '').tokenize('.'); "${q[0]}.${q[1]}".toString() }
@@ -29,7 +29,7 @@ ext.manifestProps = { ->
             mod_homepage             : homepage,
             mod_issues               : "${homepage}/issues".toString(),
             // fabric.mod.json (predicate format)
-            dep_minecraft_fabric     : "~${mcFloor}".toString(),
+            dep_minecraft_fabric     : ">=${mcFloor} <${mcNext}".toString(),
             dep_fabricloader         : ">=${rootProject.fabric_loader_version}".toString(),
             dep_fabric_api           : ">=${fabricApiFloor}".toString(),
             dep_architectury_fabric  : ">=${rootProject.architectury_version}".toString(),
