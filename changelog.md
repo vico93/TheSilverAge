@@ -1,3 +1,9 @@
+# 1.5.2
+
+### Fixed
+- Removed the advanced-turtle equip recipes and unlock advancements for silver tools: CC:Wicked dropped the advanced turtle tier, and the dangling computercraft:turtle_advanced references broke world creation when both mods were installed. The normal-turtle recipes are unchanged.
+
+
 # 1.5.1
 
 ### Additions
